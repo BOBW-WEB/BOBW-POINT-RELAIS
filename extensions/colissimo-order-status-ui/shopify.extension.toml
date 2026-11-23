@@ -1,0 +1,26 @@
+# Learn more about configuring your Customer account UI extension:
+# https://shopify.dev/docs/api/customer-account-ui-extensions/latest#configuration
+
+# The version of APIs your extension will receive. Learn more:
+# https://shopify.dev/docs/api/usage/versioning
+api_version = "2026-10"
+
+[[extensions]]
+name = "colissimo-order-status-ui"
+handle = "colissimo-order-status-ui"
+type = "ui_extension"
+uid = "c3dcb813-4d24-3dd0-b6b3-b6cfd98be8be01a7bf4f"
+
+# Controls where in Shopify your extension will be injected,
+# and the file that contains your extension’s source code. Learn more:
+# https://shopify.dev/docs/api/customer-account-ui-extensions/latest/targets
+
+[[extensions.targeting]]
+module = "./src/OrderStatusBlock.jsx"
+target = "customer-account.order-status.block.render"
+
+[extensions.capabilities]
+# Gives your extension access to make external network calls, using the
+# JavaScript `fetch()` API : necessaire pour appeler notre propre backend
+# (recuperation du point retrait sauvegarde, voir api.order-status-pickup-point.jsx).
+network_access = true
