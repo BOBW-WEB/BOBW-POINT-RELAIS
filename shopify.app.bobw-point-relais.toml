@@ -1,0 +1,59 @@
+# Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
+
+client_id = "3c6cfdf281c47ad1ff9369224ce2b835"
+name = "bobw-point-relais"
+application_url = "https://web-production-9de13.up.railway.app"
+embedded = true
+
+[access_scopes]
+# Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
+scopes = "read_orders,write_orders"
+
+[auth]
+redirect_urls = [ "https://web-production-9de13.up.railway.app/api/auth" ]
+
+[webhooks]
+api_version = "2026-07"
+
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/app/uninstalled"
+  topics = [ "app/uninstalled" ]
+
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/app/scopes_update"
+  topics = [ "app/scopes_update" ]
+
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/orders/create"
+  topics = [ "orders/create" ]
+
+  # Webhooks GDPR obligatoires (compliance_topics, mecanisme distinct des
+  # souscriptions normales ci-dessus : voir app/routes/webhooks.customers.*
+  # et webhooks.shop.redact.jsx). On ne stocke aucune donnee personnelle,
+  # ces routes accusent simplement reception.
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/customers/data_request"
+  compliance_topics = [ "customers/data_request" ]
+
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/customers/redact"
+  compliance_topics = [ "customers/redact" ]
+
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/shop/redact"
+  compliance_topics = [ "shop/redact" ]
+
+[network_access]
+# Serveurs contactes en fetch() par l'extension checkout (Checkout.jsx) :
+# notre propre backend (recherche de points relais, enregistrement) et
+# l'API publique d'adresse du gouvernement francais (autocompletion).
+allowed_sources = [
+  "https://web-production-9de13.up.railway.app",
+  "https://api-adresse.data.gouv.fr",
+]
+
+[build]
+# Cette app de prod n'est jamais lancee via `shopify app dev` (ca reste
+# reserve a l'ancienne app de test colissimo-point-relais) : pas de risque
+# qu'un dev ecrase application_url avec un tunnel ephemere.
+automatically_update_urls_on_dev = false

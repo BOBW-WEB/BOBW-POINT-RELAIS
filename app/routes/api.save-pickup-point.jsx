@@ -18,6 +18,7 @@ import {
   getOrderNote,
   updateOrderNote,
 } from "../order-note.server";
+import { upsertPickupPoint } from "../pickup-point.server";
 
 export async function loader({ request }) {
   // Le preflight CORS (OPTIONS) arrive ici, pas dans action() : il faut
@@ -61,6 +62,12 @@ export async function action({ request }) {
   }
 
   const orderGid = buildOrderGid(orderId);
+
+  // Snapshot structure (table PickupPoint), independant de la note texte :
+  // sert a reafficher le point sur la page de statut de la commande. Le
+  // choix du client fait toujours foi, meme si un filet de secours webhook
+  // avait deja pose une ligne.
+  await upsertPickupPoint({ shop, orderId: orderGid, point, domicileAddress });
 
   const existingNote = await getOrderNote({ shop, accessToken, orderGid });
 

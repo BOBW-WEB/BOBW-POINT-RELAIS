@@ -24,6 +24,7 @@ import {
   getOrderNote,
   updateOrderNote,
 } from "../order-note.server";
+import { insertPickupPointIfMissing } from "../pickup-point.server";
 
 export const action = async ({ request }) => {
   const { payload, shop, topic } = await authenticate.webhook(request);
@@ -63,8 +64,10 @@ export const action = async ({ request }) => {
       address.phone || payload.phone || payload.customer?.phone || "";
 
     let newNote;
+    let domicileAddress;
+    let point;
     if (isHome) {
-      newNote = formatDomicileNote({
+      domicileAddress = {
         label: homeLabel,
         name: [address.first_name, address.last_name]
           .filter(Boolean)
@@ -74,7 +77,8 @@ export const action = async ({ request }) => {
         zipCode: address.zip,
         city: address.city,
         phone,
-      });
+      };
+      newNote = formatDomicileNote(domicileAddress);
     } else {
       const result = await findColissimoPoints({
         address: address.address1,
@@ -98,9 +102,14 @@ export const action = async ({ request }) => {
 
       // Deja trie par distance par Colissimo (voir api.pickup-points.jsx) :
       // le premier est le plus proche.
-      const nearest = result.points[0];
-      newNote = formatPointRetraitNote({ ...nearest, phone });
+      point = { ...result.points[0], phone };
+      newNote = formatPointRetraitNote(point);
     }
+
+    // Filet de secours pour le snapshot structure aussi (voir
+    // pickup-point.server.js) : ne pose une ligne que si le client n'a pas
+    // deja valide un choix sur la page de remerciement.
+    await insertPickupPointIfMissing({ shop, orderId: orderGid, point, domicileAddress });
 
     const existingNote = await getOrderNote({ shop, accessToken, orderGid });
     const note = mergeNote(existingNote, newNote);

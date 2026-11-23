@@ -232,6 +232,77 @@ function ValidateFooter({ selectedPoint, saved, saving, onConfirm }) {
   );
 }
 
+// Affichage en lecture seule d'un point deja sauvegarde (voir savedPoint
+// dans Extension) : meme contenu que la ligne selectionnee du selecteur,
+// sans la chrome d'interaction (clic, badge de numero, filtre...).
+/* eslint-disable react/prop-types */
+function PointRetraitSummary({ point }) {
+  const st = pointStatus(point.hours);
+  const todayIndex = (new Date().getDay() + 6) % 7;
+  const category = pointCategory(point.type);
+
+  return (
+    <s-section heading="Votre point retrait Colissimo">
+      <s-stack gap="base">
+        <s-stack gap="small">
+          <s-stack direction="inline" gap="small" alignItems="center">
+            <s-icon
+              type={category === "post" ? "email" : "store"}
+              size="small"
+            ></s-icon>
+            <s-text type="strong">{toTitleCase(point.name)}</s-text>
+          </s-stack>
+          <s-text color="subdued">
+            {toTitleCase(point.address1)}
+            {point.address2 ? `, ${toTitleCase(point.address2)}` : ""}, {point.zipCode}{" "}
+            {point.city}
+          </s-text>
+          {point.phone ? <s-text color="subdued">{point.phone}</s-text> : null}
+          {st.text ? (
+            <s-text tone={st.open ? "success" : "neutral"}>{st.text}</s-text>
+          ) : null}
+        </s-stack>
+
+        {point.hours ? (
+          <s-details>
+            <s-summary>Voir les horaires</s-summary>
+            <s-stack
+              gap="small-100"
+              background="subdued"
+              borderRadius="base"
+              padding="base"
+            >
+              {DAY_KEYS.map((key, idx) => {
+                const isToday = idx === todayIndex;
+                const formatted = formatDayHours(point.hours?.[key]);
+                return (
+                  <s-stack
+                    key={key}
+                    direction="inline"
+                    justifyContent="space-between"
+                    gap="base"
+                  >
+                    <s-text type={isToday ? "strong" : "generic"}>
+                      {DAY_LABELS[idx]}
+                      {isToday ? " (aujourd’hui)" : ""}
+                    </s-text>
+                    <s-text
+                      type={isToday ? "strong" : "generic"}
+                      color={isToday ? "base" : "subdued"}
+                    >
+                      {formatted || "Fermé"}
+                    </s-text>
+                  </s-stack>
+                );
+              })}
+            </s-stack>
+          </s-details>
+        ) : null}
+      </s-stack>
+    </s-section>
+  );
+}
+
 function Extension() {
   const [points, setPoints] = useState(null);
   const [mapUrl, setMapUrl] = useState(null);
@@ -242,6 +313,11 @@ function Extension() {
   const [suggestions, setSuggestions] = useState([]);
   const [searchAddress, setSearchAddress] = useState(null);
   const [typeFilter, setTypeFilter] = useState("all");
+  // undefined = pas encore verifie, null = rien de sauvegarde, objet = deja
+  // choisi (page de remerciement revisitee, ou page de statut de la
+  // commande rouverte plus tard via le lien email : meme target, voir
+  // PointRetraitSummary plus bas).
+  const [savedPoint, setSavedPoint] = useState(undefined);
   const searchTimeout = useRef(null);
   const selectedPoint = points?.find((p) => p.id === selectedId);
 
@@ -340,7 +416,37 @@ function Extension() {
     if (status === "saved") setStatus("ready");
   }
 
+  // Verifie en premier si un point a deja ete sauvegarde pour cette commande
+  // (page de remerciement revisitee, ou page de statut rouverte plus tard) :
+  // si oui, on l'affiche tel quel au lieu de relancer tout le flux de
+  // recherche/selection.
   useEffect(() => {
+    if (!orderConfirmation?.order?.id) return;
+    (async () => {
+      try {
+        const token = await shopify.sessionToken.get();
+        const res = await fetch(`${APP_BACKEND_URL}/api/pickup-point`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ orderId: orderConfirmation.order.id }),
+        });
+        const data = await res.json();
+        setSavedPoint(data.pickupPoint ?? null);
+      } catch {
+        setSavedPoint(null);
+      }
+    })();
+  }, [orderConfirmation?.order?.id]);
+
+  useEffect(() => {
+    // Tant qu'on n'a pas fini de verifier (undefined) ou qu'un point est
+    // deja sauvegarde (objet), ce flux de recherche/selection ne doit pas
+    // tourner.
+    if (savedPoint === undefined || savedPoint) return;
+
     if (isHome) {
       // Livraison à domicile : aucun choix client, on écrit la note [DOM]
       // automatiquement (le serveur ignore l'appel si déjà écrite).
@@ -434,6 +540,7 @@ function Extension() {
     isPickupPoint,
     isHome,
     orderConfirmation?.order?.id,
+    savedPoint,
   ]);
 
   async function confirmSelection() {
@@ -470,6 +577,20 @@ function Extension() {
       setError(friendlyErrorMessage("network"));
       setStatus("error");
     }
+  }
+
+  if (savedPoint === undefined) {
+    return (
+      <s-section heading="Choisissez votre point retrait">
+        <s-spinner />
+      </s-section>
+    );
+  }
+
+  if (savedPoint) {
+    // Livraison Domicile : rien d'utile a montrer en plus de l'adresse de
+    // livraison deja affichee par Shopify sur cette page.
+    return savedPoint.isHome ? null : <PointRetraitSummary point={savedPoint} />;
   }
 
   if (status === "loading") {
