@@ -10,7 +10,7 @@
 // note (confirme aupres de l'equipe logistique avant d'implementer ceci) :
 // si l'import etait fige a la creation, cette note arriverait trop tard.
 
-import { authenticate } from "../shopify.server";
+import { authenticateWebhook } from "../shopify-multi.server";
 import {
   formatPointRetraitNote,
   formatDomicileNote,
@@ -27,7 +27,7 @@ import {
 import { insertPickupPointIfMissing } from "../pickup-point.server";
 
 export const action = async ({ request }) => {
-  const { payload, shop, topic } = await authenticate.webhook(request);
+  const { payload, shop, topic } = await authenticateWebhook(request);
   console.log(`Received ${topic} webhook for ${shop}`);
 
   try {

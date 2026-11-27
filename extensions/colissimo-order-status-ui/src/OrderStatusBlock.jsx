@@ -2,7 +2,7 @@ import '@shopify/ui-extensions/preact';
 import {render} from "preact";
 import {useState, useEffect} from "preact/hooks";
 
-// URL publique de notre backend (voir shopify.server.js / .env SHOPIFY_APP_URL).
+// URL publique de notre backend (voir app/shopify-multi.server.js).
 const APP_BACKEND_URL = "https://web-production-9de13.up.railway.app";
 
 const DAY_KEYS = [

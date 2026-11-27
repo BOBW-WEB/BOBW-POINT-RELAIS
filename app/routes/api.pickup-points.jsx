@@ -2,9 +2,9 @@
 // les points relais Colissimo autour de l'adresse de livraison.
 // Protégé par le Session Token API des extensions checkout : authenticate.public.checkout
 // vérifie que la requête provient bien d'une extension checkout active sur une boutique
-// où l'app est installée (voir app/shopify.server.js) avant de traiter quoi que ce soit.
+// où l'app est installée (voir app/shopify-multi.server.js) avant de traiter quoi que ce soit.
 
-import { authenticateCheckout } from "../checkout-auth.server";
+import { authenticateCheckout } from "../shopify-multi.server";
 import { findColissimoPoints } from "../colissimo-client.server";
 
 function buildMapImageUrl(points, requestOrigin, origin) {
@@ -32,7 +32,7 @@ function buildMapImageUrl(points, requestOrigin, origin) {
 export async function loader({ request }) {
   // Le preflight CORS (OPTIONS) arrive ici, pas dans action() : il faut
   // passer par authenticateCheckout pour que la reponse porte les headers
-  // CORS requis (voir checkout-auth.server.js), sinon le navigateur bloque
+  // CORS requis (voir shopify-multi.server.js), sinon le navigateur bloque
   // la vraie requete qui suit.
   const { cors } = await authenticateCheckout(request);
   return cors(new Response(null, { status: 204 }));

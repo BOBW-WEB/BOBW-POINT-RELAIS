@@ -4,7 +4,7 @@
 // checkout : authenticateCheckout derive le shop du token signe, jamais du
 // corps de la requete (voir api.save-pickup-point.jsx pour le rationale).
 
-import { authenticateCheckout } from "../checkout-auth.server";
+import { authenticateCheckout } from "../shopify-multi.server";
 import { buildOrderGid } from "../colissimo-notes";
 import { getPickupPoint } from "../pickup-point.server";
 

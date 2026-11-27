@@ -5,12 +5,12 @@
 // Account (authenticate.public.customerAccount), pas Checkout. Les deux
 // routes lisent la meme table via getPickupPoint.
 
-import { authenticateCustomerAccount } from "../customer-account-auth.server";
+import { authenticateCustomerAccount } from "../shopify-multi.server";
 import { buildOrderGid } from "../colissimo-notes";
 import { getPickupPoint } from "../pickup-point.server";
 
 export async function loader({ request }) {
-  // Preflight CORS (OPTIONS) : voir checkout-auth.server.js / api.pickup-point.jsx.
+  // Preflight CORS (OPTIONS) : voir shopify-multi.server.js / api.pickup-point.jsx.
   const { cors } = await authenticateCustomerAccount(request);
   return cors(new Response(null, { status: 204 }));
 }

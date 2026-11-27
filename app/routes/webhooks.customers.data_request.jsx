@@ -1,11 +1,12 @@
 // Webhook GDPR obligatoire : un client demande ses données à la boutique.
-// On ne stocke aucune donnée personnelle (les notes de commande vivent
-// uniquement sur la commande Shopify elle-même, pas dans notre base) : rien
-// à transmettre, on accuse simplement réception.
-import { authenticate } from "../shopify.server";
+// Les seules données que nous gardons (table PickupPoint : nom/adresse/
+// téléphone du point retrait/Domicile choisi) sont une copie de ce qui est
+// déjà dans la commande Shopify elle-même (accessible nativement par le
+// marchand) : rien à transmettre en plus, on accuse simplement réception.
+import { authenticateWebhook } from "../shopify-multi.server";
 
 export const action = async ({ request }) => {
-  const { shop, topic } = await authenticate.webhook(request);
+  const { shop, topic } = await authenticateWebhook(request);
   console.log(`Received ${topic} webhook for ${shop}`);
   return new Response();
 };

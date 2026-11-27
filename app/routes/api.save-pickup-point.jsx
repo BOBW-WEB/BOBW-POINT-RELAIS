@@ -6,7 +6,7 @@
 // l'extension (vulnérabilité : n'importe quelle boutique du parc pouvait réécrire
 // la note de commande d'une autre boutique en forgeant ce champ).
 
-import { authenticateCheckout } from "../checkout-auth.server";
+import { authenticateCheckout } from "../shopify-multi.server";
 import {
   formatPointRetraitNote,
   formatDomicileNote,
@@ -23,7 +23,7 @@ import { upsertPickupPoint } from "../pickup-point.server";
 export async function loader({ request }) {
   // Le preflight CORS (OPTIONS) arrive ici, pas dans action() : il faut
   // passer par authenticateCheckout pour que la reponse porte les headers
-  // CORS requis (voir checkout-auth.server.js), sinon le navigateur bloque
+  // CORS requis (voir shopify-multi.server.js), sinon le navigateur bloque
   // la vraie requete qui suit.
   const { cors } = await authenticateCheckout(request);
   return cors(new Response(null, { status: 204 }));
