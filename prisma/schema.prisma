@@ -33,6 +33,22 @@ model Session {
   refreshTokenExpires DateTime?
 }
 
+// Une ligne par boutique : quelle app Shopify (client_id/secret) represente
+// "bobw-point-relais" POUR CETTE boutique precise. Necessaire car chaque
+// boutique a sa propre app, creee dans sa propre organisation (impossible de
+// distribuer une seule app cross-organisation, voir decision du 2026-11-27).
+// Le backend resout dynamiquement le bon secret par boutique (webhooks,
+// OAuth) ou par client_id (extensions, via le claim "aud" du token de
+// session, qui EST le client_id - non verifie tant qu'on n'a pas trouve le
+// bon secret pour verifier la signature).
+model AppRegistration {
+  id           String   @id @default(cuid())
+  shop         String   @unique
+  clientId     String   @unique
+  clientSecret String
+  createdAt    DateTime @default(now())
+}
+
 // Snapshot structure du point retrait (ou de l'adresse Domicile) choisi pour
 // une commande, ecrit en parallele de la note texte (voir colissimo-notes.js)
 // pour pouvoir le reafficher (page de statut de la commande) sans redemander
