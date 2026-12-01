@@ -4,19 +4,22 @@
 // "bobw-point-relais" (une app par boutique, creee dans sa propre
 // organisation - voir shopify-multi.server.js pour le pourquoi).
 //
-// Fait le travail qu'on ne veut pas dupliquer ailleurs : enregistrer les
-// identifiants en base, puis deployer notre config/extensions existantes sur
-// cette app precise (meme repo, meme CLI, juste un --client-id different).
+// N'execute PAS `shopify app deploy` ici : un compte de service Shopify est
+// scope a une seule organisation, or chaque boutique a son app dans sa
+// propre organisation - un seul jeton ne peut donc pas couvrir les 300.
+// Confirme empiriquement le 2026-11-27 : tenter de deployer directement
+// depuis Railway echoue avec "Authorization is required... the current
+// environment does not support interactive prompts" (pas de session CLI
+// authentifiee sur ce conteneur). On enregistre juste les identifiants en
+// base et on renvoie une commande prete a coller, a executer par un humain
+// deja authentifie (session CLI perso, qui elle fonctionne sur toutes les
+// organisations).
 //
 // Protection : un secret partage en header, en plus du reseau prive. Ce
 // n'est volontairement pas authenticate.admin/webhook (ce n'est pas une
 // requete Shopify) - c'est un appel interne entre nos deux projets.
 
-import { execFile } from "node:child_process";
-import { promisify } from "node:util";
 import { upsertRegistration } from "../shopify-multi.server";
-
-const execFileAsync = promisify(execFile);
 
 export async function loader() {
   return new Response(null, { status: 405 });
@@ -46,47 +49,10 @@ export async function action({ request }) {
 
   await upsertRegistration({ shop, clientId, clientSecret });
 
-  try {
-    await execFileAsync(
-      "npx",
-      [
-        "-y",
-        "@shopify/cli@4.9.4",
-        "app",
-        "deploy",
-        "--client-id",
-        clientId,
-        "--config",
-        "bobw-point-relais",
-        "--no-input",
-        "--allow-updates",
-      ],
-      {
-        cwd: process.cwd(),
-        timeout: 120_000,
-        shell: true,
-      },
-    );
-  } catch (err) {
-    console.error("[internal/register-store] shopify app deploy failed", {
-      shop,
-      clientId,
-      message: err?.message,
-      stdout: err?.stdout,
-      stderr: err?.stderr,
-    });
-    return Response.json(
-      {
-        error: "deploy_failed",
-        details: err?.stderr || err?.message || "Erreur inconnue",
-      },
-      { status: 500 },
-    );
-  }
-
   const appUrl = process.env.SHOPIFY_APP_URL || "";
   return Response.json({
     success: true,
     installUrl: `${appUrl}/auth?shop=${encodeURIComponent(shop)}`,
+    deployCommand: `npx shopify app deploy --client-id ${clientId} --config bobw-point-relais --no-input --allow-updates`,
   });
 }
