@@ -10,7 +10,13 @@ embedded = true
 scopes = "read_orders,write_orders"
 
 [auth]
-redirect_urls = [ "https://web-production-9de13.up.railway.app/api/auth" ]
+# /auth/callback est la vraie route geree par notre code (authPathPrefix
+# "/auth" dans shopify-multi.server.js -> callbackPath = "/auth/callback").
+# "/api/auth" etait une valeur heritee du scaffold initial, jamais vraiment
+# utilisee car les apps embarquees modernes passent par l'echange de token -
+# mais le flux OAuth classique (necessaire pour une toute premiere
+# installation) en a besoin pour de vrai.
+redirect_urls = [ "https://web-production-9de13.up.railway.app/auth/callback" ]
 
 [webhooks]
 api_version = "2026-07"

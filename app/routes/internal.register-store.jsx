@@ -50,9 +50,23 @@ export async function action({ request }) {
   await upsertRegistration({ shop, clientId, clientSecret });
 
   const appUrl = process.env.SHOPIFY_APP_URL || "";
+  // Flux OAuth classique (necessaire pour une toute premiere installation -
+  // /auth?shop=... ne marche que pour une app deja installee, puisqu'il
+  // passe par l'echange de token qui suppose une session/un id_token deja
+  // valides). redirect_uri doit matcher exactement /auth/callback (voir
+  // shopify.app.bobw-point-relais.toml) pour que notre code prenne la main
+  // au retour de Shopify.
+  const scopes = (process.env.SCOPES || "read_orders,write_orders").trim();
+  const redirectUri = `${appUrl}/auth/callback`;
+  const installUrl =
+    `https://${shop}/admin/oauth/authorize` +
+    `?client_id=${encodeURIComponent(clientId)}` +
+    `&scope=${encodeURIComponent(scopes)}` +
+    `&redirect_uri=${encodeURIComponent(redirectUri)}`;
+
   return Response.json({
     success: true,
-    installUrl: `${appUrl}/auth?shop=${encodeURIComponent(shop)}`,
+    installUrl,
     deployCommand: `npx shopify app deploy --client-id ${clientId} --config bobw-point-relais --no-input --allow-updates`,
   });
 }
