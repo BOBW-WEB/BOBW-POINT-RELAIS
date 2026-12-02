@@ -21,7 +21,7 @@ import { LoginErrorType } from "@shopify/shopify-app-react-router/server";
 import { PrismaSessionStorage } from "@shopify/shopify-app-session-storage-prisma";
 import prisma from "./db.server";
 
-const instanceCache = new Map(); // clientId -> instance shopifyApp()
+const instanceCache = new Map(); // `${clientId}:${clientSecret}` -> instance shopifyApp()
 
 function buildShopifyApp({ clientId, clientSecret }) {
   const shopify = shopifyApp({
@@ -60,10 +60,18 @@ function buildShopifyApp({ clientId, clientSecret }) {
 }
 
 function getInstance({ clientId, clientSecret }) {
-  let instance = instanceCache.get(clientId);
+  // Cle = clientId + clientSecret (pas clientId seul) : si une boutique est
+  // reenregistree avec un secret corrige, il faut reconstruire l'instance au
+  // lieu de reutiliser celle - perimee - batie avec l'ancien secret. Un
+  // process Railway tourne en continu, donc sans ca, une correction en base
+  // ne prend jamais effet tant que le service ne redemarre pas (bug constate
+  // le 2026-12-02 sur sinik-store : secret corrige en base, mais l'app
+  // continuait d'echouer car l'instance mise en cache gardait l'ancien).
+  const cacheKey = `${clientId}:${clientSecret}`;
+  let instance = instanceCache.get(cacheKey);
   if (!instance) {
     instance = buildShopifyApp({ clientId, clientSecret });
-    instanceCache.set(clientId, instance);
+    instanceCache.set(cacheKey, instance);
   }
   return instance;
 }
