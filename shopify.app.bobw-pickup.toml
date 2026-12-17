@@ -1,7 +1,7 @@
 # Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
 
 client_id = "3c6cfdf281c47ad1ff9369224ce2b835"
-name = "bobw-point-relais"
+name = "bobw-pickup"
 application_url = "https://web-production-9de13.up.railway.app"
 embedded = true
 
@@ -60,6 +60,6 @@ allowed_sources = [
 
 [build]
 # Cette app de prod n'est jamais lancee via `shopify app dev` (ca reste
-# reserve a l'ancienne app de test colissimo-point-relais) : pas de risque
+# reserve a l'ancienne app de test bobw-pickup-dev) : pas de risque
 # qu'un dev ecrase application_url avec un tunnel ephemere.
 automatically_update_urls_on_dev = false

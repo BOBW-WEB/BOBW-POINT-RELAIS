@@ -1,5 +1,5 @@
 {
-  "name": "colissimo-point-relais",
+  "name": "bobw-pickup",
   "private": true,
   "scripts": {
     "build": "react-router build",

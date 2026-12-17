@@ -13,7 +13,21 @@ export const COLISSIMO_ERROR_MESSAGES = {
   201: "Identifiants Colissimo invalides.",
   202: "Identifiants Colissimo invalides.",
   1000: "Le service Colissimo est momentanément indisponible.",
+  // Constate en direct le 2026-12-09 pour CH/GB/FI/NO : le compte Colissimo
+  // n'est pas (encore) contractuellement éligible à "Colissimo Europe" pour
+  // ce pays, indépendamment d'optionInter ou du format du code postal.
+  146: "La livraison en point retrait n'est pas encore disponible pour ce pays.",
 };
+
+// Colissimo rejette le code postal au moindre espace ou tiret ("Code postal
+// incorrect format non respecté", errorCode 144) : constate en direct le
+// 2026-12-09 sur NL ("1012 JS"), PT ("1100-048"), PL ("00-001") et IE
+// ("D02 AF30"), des formats pourtant valides dans leur pays d'origine et
+// stockes tels quels par Shopify. On ne peut pas se permettre de perdre ces
+// pays a cause d'un espace.
+function sanitizeZipCode(zipCode) {
+  return String(zipCode || "").replace(/[\s-]/g, "");
+}
 
 export function formatShippingDate(daysFromNow = 3) {
   const d = new Date();
@@ -45,19 +59,27 @@ export async function findColissimoPoints({
     return { error: "colissimo_credentials_missing" };
   }
 
+  const resolvedCountryCode = countryCode || "FR";
+
   const payload = {
     accountNumber,
     password,
     address: address || "",
-    zipCode,
+    zipCode: sanitizeZipCode(zipCode),
     city,
-    // FR par défaut ; pas encore validé pour BE/CH malgré le passage du
-    // countryCode réel de l'adresse de livraison (voir doc technique).
-    countryCode: countryCode || "FR",
+    countryCode: resolvedCountryCode,
     weight: String(weight || 1000),
     shippingDate: formatShippingDate(),
     filterRelay: "1",
-    optionInter: "0",
+    // Colissimo rejette toute recherche hors France (erreur 203 "Option
+    // international non compatible avec le pays") tant qu'optionInter reste a
+    // "0" : ce flag active le reseau international. Teste en direct le
+    // 2026-12-09 : fonctionne pour la Belgique (points retournes), mais pas
+    // pour la Suisse (erreur 146 "Pays n'est pas eligible a Colissimo
+    // Europe" - l'eligibilite CH depend du contrat du compte Colissimo, pas
+    // de ce flag). "1" ne change rien aux resultats pour la France, verifie
+    // sur le meme test.
+    optionInter: resolvedCountryCode === "FR" ? "0" : "1",
     requestId: requestId || `req-${Date.now()}`,
     lang: "FR",
   };

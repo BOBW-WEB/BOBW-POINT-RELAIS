@@ -1,7 +1,7 @@
 // Route interne (reseau prive Railway, jamais exposee publiquement en
 // pratique - voir Railway private networking) appelee par l'outil
 // d'onboarding (BOBW-AUTH) quand une nouvelle boutique recoit sa propre app
-// "bobw-point-relais" (une app par boutique, creee dans sa propre
+// "bobw-pickup" (une app par boutique, creee dans sa propre
 // organisation - voir shopify-multi.server.js pour le pourquoi).
 //
 // N'execute PAS `shopify app deploy` ici : un compte de service Shopify est
@@ -54,7 +54,7 @@ export async function action({ request }) {
   // /auth?shop=... ne marche que pour une app deja installee, puisqu'il
   // passe par l'echange de token qui suppose une session/un id_token deja
   // valides). redirect_uri doit matcher exactement /auth/callback (voir
-  // shopify.app.bobw-point-relais.toml) pour que notre code prenne la main
+  // shopify.app.bobw-pickup.toml) pour que notre code prenne la main
   // au retour de Shopify.
   const scopes = (process.env.SCOPES || "read_orders,write_orders").trim();
   const redirectUri = `${appUrl}/auth/callback`;
@@ -67,6 +67,6 @@ export async function action({ request }) {
   return Response.json({
     success: true,
     installUrl,
-    deployCommand: `npx shopify app deploy --client-id ${clientId} --config bobw-point-relais --no-input --allow-updates`,
+    deployCommand: `npx shopify app deploy --client-id ${clientId} --config bobw-pickup --no-input --allow-updates`,
   });
 }

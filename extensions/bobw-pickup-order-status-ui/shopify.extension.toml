@@ -6,8 +6,8 @@
 api_version = "2026-10"
 
 [[extensions]]
-name = "colissimo-order-status-ui"
-handle = "colissimo-order-status-ui"
+name = "bobw-pickup-order-status-ui"
+handle = "bobw-pickup-order-status-ui"
 type = "ui_extension"
 uid = "c3dcb813-4d24-3dd0-b6b3-b6cfd98be8be01a7bf4f"
 

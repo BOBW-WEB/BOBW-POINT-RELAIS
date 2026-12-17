@@ -34,7 +34,7 @@ model Session {
 }
 
 // Une ligne par boutique : quelle app Shopify (client_id/secret) represente
-// "bobw-point-relais" POUR CETTE boutique precise. Necessaire car chaque
+// "bobw-pickup" POUR CETTE boutique precise. Necessaire car chaque
 // boutique a sa propre app, creee dans sa propre organisation (impossible de
 // distribuer une seule app cross-organisation, voir decision du 2026-11-27).
 // Le backend resout dynamiquement le bon secret par boutique (webhooks,

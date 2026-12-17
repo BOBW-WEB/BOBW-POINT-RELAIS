@@ -72,7 +72,7 @@ function parseArgs(argv) {
 }
 
 // Reflète exactement la logique de détection côté extension
-// (extensions/colissimo-point-relais-ui/src/Checkout.jsx: isPickupPoint / isHome).
+// (extensions/bobw-pickup-checkout-ui/src/Checkout.jsx: isPickupPoint / isHome).
 function classifyRateName(name) {
   const upper = (name || "").toUpperCase();
   if (upper.includes("POINT RELAIS")) return "point-relais";

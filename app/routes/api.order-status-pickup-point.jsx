@@ -1,5 +1,5 @@
 // Endpoint appele par l'extension Customer Account "page de statut de la
-// commande" (colissimo-order-status-ui) pour lire le point retrait deja
+// commande" (bobw-pickup-order-status-ui) pour lire le point retrait deja
 // sauvegarde. Distinct de api.pickup-point.jsx (appele par l'extension
 // Checkout) car l'authentification est differente : session token Customer
 // Account (authenticate.public.customerAccount), pas Checkout. Les deux

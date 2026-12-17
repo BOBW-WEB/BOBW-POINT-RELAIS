@@ -6,8 +6,8 @@
 api_version = "2026-07"
 
 [[extensions]]
-name = "colissimo-point-relais-ui"
-handle = "colissimo-point-relais-ui"
+name = "bobw-pickup-checkout-ui"
+handle = "bobw-pickup-checkout-ui"
 type = "ui_extension"
 uid = "6eddad12-d5d6-dbe9-4769-39346e48fe3d76823a63"
 
